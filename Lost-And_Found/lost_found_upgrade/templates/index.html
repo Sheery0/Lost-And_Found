@@ -1,0 +1,299 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | Lost Item Recovery System{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-violet-900 to-purple-950 text-white">
+
+    <!-- Background Decoration -->
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl"></div>
+
+    <div class="relative max-w-7xl mx-auto px-6 py-24 md:py-32">
+
+        <div class="max-w-3xl mx-auto text-center">
+
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-sm text-indigo-100 mb-8">
+                <span class="w-2 h-2 bg-green-400 rounded-full"></span>
+                Smart QR-Based Item Recovery
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight leading-tight">
+                Lost Something?
+                <span class="block text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300">
+                    Get It Back.
+                </span>
+            </h1>
+
+            <p class="mt-7 text-base md:text-xl text-indigo-100/80 leading-relaxed max-w-2xl mx-auto">
+                Report your lost belongings, generate a unique QR code, and make it easier for someone to contact you when your item is found.
+            </p>
+
+            <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+
+                {% if session.get('user_id') %}
+
+                <a href="{{ url_for('add_item') }}"
+                   class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white text-indigo-900 font-bold shadow-xl hover:bg-indigo-50 hover:-translate-y-1 transition duration-300">
+                    <span class="mr-2">＋</span>
+                    Report Lost Item
+                </a>
+
+                {% else %}
+
+                <a href="{{ url_for('login') }}"
+                   class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white text-indigo-900 font-bold shadow-xl hover:bg-indigo-50 hover:-translate-y-1 transition duration-300">
+                    Report Lost Item
+                    <span class="ml-2">→</span>
+                </a>
+
+                {% endif %}
+
+                <a href="{{ url_for('browse') }}"
+                   class="w-full sm:w-auto px-8 py-4 rounded-xl border border-white/30 bg-white/10 backdrop-blur-sm font-semibold hover:bg-white/20 transition duration-300">
+                    Browse Lost Items
+                </a>
+
+            </div>
+
+            <p class="mt-6 text-sm text-indigo-200/70">
+                Simple reporting. Unique QR codes. Easier recovery.
+            </p>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- Features Section -->
+<section class="bg-slate-50 dark:bg-slate-950 py-20 md:py-24 transition-colors duration-300">
+
+    <div class="max-w-7xl mx-auto px-6">
+
+        <div class="text-center max-w-2xl mx-auto mb-14">
+
+            <span class="text-sm font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+                How It Works
+            </span>
+
+            <h2 class="mt-3 text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white">
+                Recover Your Belongings in 3 Steps
+            </h2>
+
+            <p class="mt-4 text-slate-500 dark:text-slate-400">
+                Our QR-based system makes it easier for people to return lost belongings to their owners.
+            </p>
+
+        </div>
+
+
+        <div class="grid md:grid-cols-3 gap-7">
+
+            <!-- Step 1 -->
+            <div class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm hover:shadow-xl hover:-translate-y-2 transition duration-300">
+
+                <div class="w-14 h-14 flex items-center justify-center rounded-2xl bg-indigo-100 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-2xl font-bold">
+                    01
+                </div>
+
+                <h3 class="mt-6 text-xl font-bold text-slate-900 dark:text-white">
+                    Report Your Lost Item
+                </h3>
+
+                <p class="mt-3 text-sm leading-7 text-slate-500 dark:text-slate-400">
+                    Submit your item's name, description, location, and contact information through a simple form.
+                </p>
+
+            </div>
+
+
+            <!-- Step 2 -->
+            <div class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm hover:shadow-xl hover:-translate-y-2 transition duration-300">
+
+                <div class="w-14 h-14 flex items-center justify-center rounded-2xl bg-purple-100 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400 text-2xl font-bold">
+                    02
+                </div>
+
+                <h3 class="mt-6 text-xl font-bold text-slate-900 dark:text-white">
+                    Get Your QR Code
+                </h3>
+
+                <p class="mt-3 text-sm leading-7 text-slate-500 dark:text-slate-400">
+                    A unique QR code is automatically generated for your report. Download it and attach it to your belongings.
+                </p>
+
+            </div>
+
+
+            <!-- Step 3 -->
+            <div class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm hover:shadow-xl hover:-translate-y-2 transition duration-300">
+
+                <div class="w-14 h-14 flex items-center justify-center rounded-2xl bg-pink-100 dark:bg-pink-500/15 text-pink-600 dark:text-pink-400 text-2xl font-bold">
+                    03
+                </div>
+
+                <h3 class="mt-6 text-xl font-bold text-slate-900 dark:text-white">
+                    Get Your Item Back
+                </h3>
+
+                <p class="mt-3 text-sm leading-7 text-slate-500 dark:text-slate-400">
+                    When someone scans your QR code, they can access your recovery page and contact you directly.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- QR Information Section -->
+<section class="bg-white dark:bg-slate-900 py-20 transition-colors duration-300">
+
+    <div class="max-w-6xl mx-auto px-6">
+
+        <div class="rounded-3xl bg-gradient-to-br from-indigo-600 to-purple-700 p-8 md:p-14 text-white overflow-hidden relative">
+
+            <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-white/10 blur-2xl"></div>
+
+            <div class="relative grid md:grid-cols-2 gap-10 items-center">
+
+                <div>
+
+                    <span class="text-sm font-semibold uppercase tracking-widest text-indigo-200">
+                        Smart Recovery Technology
+                    </span>
+
+                    <h2 class="mt-4 text-3xl md:text-4xl font-extrabold">
+                        One Scan Can Make a Difference.
+                    </h2>
+
+                    <p class="mt-5 text-indigo-100 leading-8">
+                        Every reported item receives a unique QR code. Anyone who finds the item can scan it to open its recovery page and contact its owner.
+                    </p>
+
+                    {% if session.get('user_id') %}
+                    <a href="{{ url_for('add_item') }}"
+                       class="inline-block mt-8 bg-white text-indigo-700 px-7 py-3.5 rounded-xl font-bold hover:bg-indigo-50 transition">
+                        Generate My QR Code →
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('login') }}"
+                       class="inline-block mt-8 bg-white text-indigo-700 px-7 py-3.5 rounded-xl font-bold hover:bg-indigo-50 transition">
+                        Get Started →
+                    </a>
+                    {% endif %}
+
+                </div>
+
+                <div class="flex justify-center">
+
+                    <div class="bg-white rounded-3xl p-8 shadow-2xl text-center max-w-xs w-full">
+
+                        <div class="text-6xl mb-4">▦</div>
+
+                        <h3 class="text-slate-900 font-extrabold text-xl">
+                            Scan to Recover
+                        </h3>
+
+                        <p class="mt-2 text-slate-500 text-sm">
+                            Every item gets its own unique QR recovery link.
+                        </p>
+
+                        <div class="mt-5 border-t border-slate-200 pt-4 text-xs text-slate-400">
+                            QR-based Item Recovery
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Final CTA -->
+<section class="bg-slate-50 dark:bg-slate-950 py-20 text-center transition-colors duration-300">
+
+    <div class="max-w-3xl mx-auto px-6">
+
+        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white">
+            Don't Let Your Lost Item Stay Lost.
+        </h2>
+
+        <p class="mt-5 text-slate-500 dark:text-slate-400">
+            Create your report today and get your unique QR recovery code.
+        </p>
+
+        {% if session.get('user_id') %}
+        <a href="{{ url_for('add_item') }}"
+           class="inline-block mt-8 px-9 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-lg shadow-indigo-600/20 transition">
+            Report Lost Item →
+        </a>
+        {% else %}
+        <a href="{{ url_for('signup') }}"
+           class="inline-block mt-8 px-9 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-lg shadow-indigo-600/20 transition">
+            Create Your Account →
+        </a>
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- Dark Mode Toggle -->
+<button id="themeToggle"
+        type="button"
+        aria-label="Toggle dark mode"
+        class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-indigo-600 text-white shadow-xl hover:bg-indigo-700 hover:scale-110 transition flex items-center justify-center text-2xl">
+
+    <span id="themeIcon">🌙</span>
+
+</button>
+
+<script>
+(function () {
+
+    const html = document.documentElement;
+    const toggle = document.getElementById("themeToggle");
+    const icon = document.getElementById("themeIcon");
+
+    function updateThemeIcon() {
+        icon.textContent = html.classList.contains("dark") ? "☀️" : "🌙";
+    }
+
+    // Load saved theme
+    if (localStorage.getItem("theme") === "dark") {
+        html.classList.add("dark");
+    } else if (localStorage.getItem("theme") === "light") {
+        html.classList.remove("dark");
+    }
+
+    updateThemeIcon();
+
+    toggle.addEventListener("click", function () {
+
+        html.classList.toggle("dark");
+
+        const currentTheme = html.classList.contains("dark") ? "dark" : "light";
+
+        localStorage.setItem("theme", currentTheme);
+
+        updateThemeIcon();
+
+    });
+
+})();
+</script>
+
+{% endblock %}

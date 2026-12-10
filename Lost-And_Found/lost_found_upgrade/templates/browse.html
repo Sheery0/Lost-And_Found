@@ -1,0 +1,301 @@
+
+{% extends "base.html" %}
+
+{% block title %}Browse Lost Items | Lost Item Recovery System{% endblock %}
+
+{% block content %}
+
+<section class="max-w-7xl mx-auto px-5 md:px-8 py-12 md:py-16">
+
+    <!-- HEADER -->
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+
+        <div>
+
+            <span class="text-sm font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+                Lost Item Directory
+            </span>
+
+            <h1 class="mt-3 text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white">
+                Browse Lost Items
+            </h1>
+
+            <p class="mt-3 text-slate-500 dark:text-slate-400">
+                Search through reported lost belongings and help reunite them with their owners.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('add_item') }}"
+           class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-lg shadow-indigo-600/20 transition">
+
+            <span>＋</span>
+            Report Lost Item
+
+        </a>
+
+    </div>
+
+
+    <!-- SEARCH BAR -->
+    <div class="mt-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 shadow-sm">
+
+        <form method="GET" action="{{ url_for('browse') }}" class="flex flex-col sm:flex-row gap-3">
+
+            <div class="relative flex-1">
+
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                    🔍
+                </span>
+
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ q }}"
+                    maxlength="100"
+                    placeholder="Search by item name, description or location..."
+                    class="w-full pl-12 pr-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+
+            </div>
+
+            <button
+                type="submit"
+                class="px-8 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition">
+
+                Search Items →
+
+            </button>
+
+            {% if q %}
+            <a href="{{ url_for('browse') }}"
+               class="px-6 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-center font-medium">
+                Clear
+            </a>
+            {% endif %}
+
+        </form>
+
+    </div>
+
+
+    <!-- RESULTS HEADING -->
+    <div class="mt-10 flex items-center justify-between">
+
+        <div>
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+                Reported Items
+            </h2>
+
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                {% if q %}
+                    Search results for "{{ q }}"
+                {% else %}
+                    Recently reported lost belongings
+                {% endif %}
+            </p>
+        </div>
+
+        <span class="text-sm font-semibold px-4 py-2 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
+            Lost Items
+        </span>
+
+    </div>
+
+
+    <!-- ITEMS GRID -->
+    {% if items %}
+
+    <div class="mt-7 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        {% for item in items %}
+
+        <div class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
+
+            <!-- CARD HEADER -->
+            <div class="flex items-center justify-between gap-3">
+
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-bold">
+
+                    <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                    LOST ITEM
+
+                </span>
+
+                <span class="text-xs text-slate-400">
+                    #{{ item.id }}
+                </span>
+
+            </div>
+
+
+            <!-- ITEM TITLE -->
+            <h3 class="mt-5 text-xl font-bold text-slate-900 dark:text-white break-words">
+
+                {{ item.title }}
+
+            </h3>
+
+
+            <!-- DESCRIPTION -->
+            {% if item.description %}
+
+            <p class="mt-3 text-sm text-slate-500 dark:text-slate-400 leading-7 break-words">
+                {{ item.description }}
+            </p>
+
+            {% else %}
+
+            <p class="mt-3 text-sm text-slate-400 italic">
+                No description provided.
+            </p>
+
+            {% endif %}
+
+
+            <!-- ITEM DETAILS -->
+            <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-3">
+
+                {% if item.location %}
+
+                <div class="flex items-start gap-3 text-sm">
+
+                    <span>📍</span>
+
+                    <div>
+                        <p class="text-xs text-slate-400">Last Seen Location</p>
+                        <p class="mt-1 text-slate-700 dark:text-slate-300 font-medium">
+                            {{ item.location }}
+                        </p>
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+
+                {% if item.date %}
+
+                <div class="flex items-start gap-3 text-sm">
+
+                    <span>📅</span>
+
+                    <div>
+                        <p class="text-xs text-slate-400">Date Lost</p>
+                        <p class="mt-1 text-slate-700 dark:text-slate-300 font-medium">
+                            {{ item.date }}
+                        </p>
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- CONTACT PRIVACY -->
+            <div class="mt-5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-5">
+                    🔒 Owner contact details are not displayed on this listing.
+                </p>
+
+            </div>
+
+
+            <!-- OWNER DELETE OPTION -->
+            {% if item.owner_id == session.get('user_id') %}
+
+            <details class="mt-5">
+
+                <summary class="cursor-pointer text-sm font-semibold text-red-600 dark:text-red-400 hover:text-red-700">
+                    Remove My Report
+                </summary>
+
+                <form method="POST"
+                      action="{{ url_for('resolve_item', item_id=item.id) }}"
+                      class="mt-4 space-y-3">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <input
+                        type="password"
+                        name="pin"
+                        required
+                        pattern="[0-9]{4,6}"
+                        minlength="4"
+                        maxlength="6"
+                        inputmode="numeric"
+                        placeholder="Enter your Delete PIN"
+                        class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-4 py-3 outline-none focus:ring-2 focus:ring-red-500"
+                    >
+
+                    <button
+                        type="submit"
+                        onclick="return confirm('Are you sure you want to remove this report?')"
+                        class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">
+
+                        Remove Report
+
+                    </button>
+
+                </form>
+
+            </details>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    {% else %}
+
+    <!-- EMPTY STATE -->
+    <div class="mt-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-16 text-center">
+
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center text-4xl">
+            🔎
+        </div>
+
+        <h3 class="mt-6 text-xl font-bold text-slate-900 dark:text-white">
+            No Lost Items Found
+        </h3>
+
+        <p class="mt-3 text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-7">
+
+            {% if q %}
+                We couldn't find any items matching "{{ q }}". Try another search term.
+            {% else %}
+                There are currently no reported lost items. You can create the first report.
+            {% endif %}
+
+        </p>
+
+        {% if q %}
+
+        <a href="{{ url_for('browse') }}"
+           class="inline-block mt-6 px-6 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+            Clear Search
+        </a>
+
+        {% else %}
+
+        <a href="{{ url_for('add_item') }}"
+           class="inline-block mt-6 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">
+            Report Lost Item →
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

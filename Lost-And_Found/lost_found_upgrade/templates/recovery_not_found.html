@@ -1,0 +1,45 @@
+
+{% extends "base.html" %}
+
+{% block title %}QR Code Not Found{% endblock %}
+
+{% block content %}
+
+<section class="min-h-[70vh] flex items-center justify-center px-6 py-16">
+
+    <div class="max-w-lg w-full text-center bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-8">
+
+        <div class="text-6xl mb-6">🔍</div>
+
+        <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">
+            QR Code Not Found
+        </h1>
+
+        <p class="mt-4 text-gray-600 dark:text-gray-300 leading-relaxed">
+            Sorry! We couldn't find an item associated with this QR code.
+            It may be invalid or the item may have already been removed.
+        </p>
+
+        <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+
+            <a
+                href="{{ url_for('home') }}"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl transition"
+            >
+                Go to Home
+            </a>
+
+            <a
+                href="{{ url_for('login') }}"
+                class="bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white font-semibold px-6 py-3 rounded-xl transition"
+            >
+                Login
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
