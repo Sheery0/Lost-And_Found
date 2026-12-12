@@ -1,4 +1,3 @@
-
 import os
 import re
 import io
@@ -143,6 +142,11 @@ def init_db():
             ALTER TABLE chat_sessions
             ADD COLUMN IF NOT EXISTS user_id BIGINT
             REFERENCES users(id)
+        """)
+
+        conn.execute("""
+            ALTER TABLE items
+            ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'Lost'
         """)
 
         # UNIQUE RECOVERY TOKEN INDEX
@@ -614,10 +618,10 @@ def browse():
     q = request.args.get("q", "").strip()[:100]
 
     query = """
-        SELECT id, title, description, type,
-               location, date, owner_id
-        FROM items
-        WHERE type = 'Lost'
+    SELECT id, title, description, type,
+           location, date, owner_id, status
+    FROM items
+    WHERE type = 'Lost'
     """
 
     params = []
@@ -847,7 +851,7 @@ def contact(item_id):
 
 
 # ==================================================
-# RESOLVE / DELETE LOST ITEM
+# RESOLVE / MARK ITEM AS RECOVERED
 # ==================================================
 
 @app.route("/resolve/<int:item_id>", methods=["POST"])
@@ -858,18 +862,13 @@ def resolve_item(item_id):
     pin = request.form.get("pin", "").strip()
 
     if not PIN_RE.fullmatch(pin):
-
-        flash(
-            "Enter your 4 to 6 digit PIN.",
-            "error"
-        )
-
+        flash("Enter your 4 to 6 digit PIN.", "error")
         return redirect(url_for("browse"))
 
     with get_db() as conn:
 
         item = conn.execute("""
-            SELECT id, pin_hash
+            SELECT id, pin_hash, status
             FROM items
             WHERE id = ?
             AND owner_id = ?
@@ -881,20 +880,17 @@ def resolve_item(item_id):
         if not item:
             abort(404)
 
-        if not check_password_hash(
-            item["pin_hash"],
-            pin
-        ):
+        if item["status"] == "Recovered":
+            flash("This item is already marked as recovered.", "info")
+            return redirect(url_for("browse"))
 
-            flash(
-                "Wrong PIN. Item was not removed.",
-                "error"
-            )
-
+        if not check_password_hash(item["pin_hash"], pin):
+            flash("Wrong PIN. Item status was not changed.", "error")
             return redirect(url_for("browse"))
 
         conn.execute("""
-            DELETE FROM items
+            UPDATE items
+            SET status = 'Recovered'
             WHERE id = ?
             AND owner_id = ?
         """, (
@@ -902,11 +898,7 @@ def resolve_item(item_id):
             session["user_id"]
         ))
 
-    flash(
-        "Lost item post removed successfully.",
-        "success"
-    )
-
+    flash("Item successfully marked as Recovered!", "success")
     return redirect(url_for("browse"))
 
 
