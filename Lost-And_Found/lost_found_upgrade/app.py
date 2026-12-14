@@ -506,7 +506,9 @@ def add_item():
 
         title = request.form.get("title", "").strip()
         description = request.form.get("description", "").strip()
-        location = request.form.get("location", "").strip()
+        # Location is no longer collected on the report form.
+        # Keep the existing database column populated for compatibility.
+        location = "Not specified"
         date = request.form.get("date", "").strip()
 
         phone = request.form.get("phone", "").strip()
@@ -520,9 +522,6 @@ def add_item():
 
         elif not description or len(description) > 1000:
             error = "Description is required (maximum 1000 characters)."
-
-        elif not location or len(location) > 150:
-            error = "Location is required (maximum 150 characters)."
 
         elif not date:
             error = "Date is required."
@@ -851,6 +850,55 @@ def contact(item_id):
 
 
 # ==================================================
+# DELETE LOST ITEM - OWNER ONLY
+# ==================================================
+
+@app.route("/delete/<int:item_id>", methods=["POST"])
+@login_required
+@require_csrf
+def delete_item(item_id):
+
+    pin = request.form.get("pin", "").strip()
+
+    if not PIN_RE.fullmatch(pin):
+        flash("Enter your 4 to 6 digit PIN.", "error")
+        return redirect(url_for("browse"))
+
+    with get_db() as conn:
+
+        item = conn.execute("""
+            SELECT id, pin_hash
+            FROM items
+            WHERE id = ?
+            AND owner_id = ?
+            AND type = 'Lost'
+        """, (
+            item_id,
+            session["user_id"]
+        )).fetchone()
+
+        if not item:
+            abort(404)
+
+        if not check_password_hash(item["pin_hash"], pin):
+            flash("Wrong PIN. Item was not deleted.", "error")
+            return redirect(url_for("browse"))
+
+        conn.execute("""
+            DELETE FROM items
+            WHERE id = ?
+            AND owner_id = ?
+            AND type = 'Lost'
+        """, (
+            item_id,
+            session["user_id"]
+        ))
+
+    flash("Lost item report permanently deleted.", "success")
+    return redirect(url_for("browse"))
+
+
+# ==================================================
 # RESOLVE / MARK ITEM AS RECOVERED
 # ==================================================
 
@@ -900,210 +948,6 @@ def resolve_item(item_id):
 
     flash("Item successfully marked as Recovered!", "success")
     return redirect(url_for("browse"))
-
-
-# ==================================================
-# AI ASSISTANT PAGE
-# ==================================================
-
-@app.route("/assistant")
-@login_required
-def assistant_page():
-    return render_template("assistant.html")
-
-
-# ==================================================
-# NEW AI CHAT
-# ==================================================
-
-@app.route("/api/new-chat", methods=["POST"])
-@login_required
-@require_csrf
-def new_chat():
-
-    new_chat_id = secrets.token_urlsafe(32)
-
-    session["chat_id"] = new_chat_id
-
-    with get_db() as conn:
-
-        conn.execute("""
-            INSERT INTO chat_sessions
-            (session_id, history_json, updated_at, user_id)
-            VALUES (?, '[]', ?, ?)
-        """, (
-            new_chat_id,
-            datetime.utcnow().isoformat(),
-            session["user_id"]
-        ))
-
-    return jsonify({
-        "success": True,
-        "message": "New chat started."
-    })
-
-
-# ==================================================
-# GEMINI AI CHAT API
-# ==================================================
-
-@app.route("/api/chat", methods=["POST"])
-@login_required
-@require_csrf
-def api_chat():
-
-    message = request.form.get(
-        "message",
-        ""
-    ).strip()
-
-    if not message or len(message) > 1500:
-
-        return jsonify({
-            "error": "Message is required and must be under 1500 characters."
-        }), 400
-
-    api_key = os.environ.get("GEMINI_API_KEY")
-
-    if not api_key:
-
-        return jsonify({
-            "error": "Gemini is not configured. Set GEMINI_API_KEY."
-        }), 503
-
-    chat_id = session.get("chat_id")
-
-    if not chat_id:
-
-        return jsonify({
-            "error": "Please start a new chat."
-        }), 400
-
-    with get_db() as conn:
-
-        row = conn.execute("""
-            SELECT history_json
-            FROM chat_sessions
-            WHERE session_id = ?
-            AND user_id = ?
-        """, (
-            chat_id,
-            session["user_id"]
-        )).fetchone()
-
-    if not row:
-
-        return jsonify({
-            "error": "Chat not found. Start a new chat."
-        }), 404
-
-    try:
-
-        history = json.loads(
-            row["history_json"]
-        )
-
-    except (ValueError, TypeError):
-
-        history = []
-
-    system_note = (
-        "You are a helpful general-purpose assistant for a university "
-        "Lost and Found website. Help users with everyday questions, "
-        "shopping suggestions, online stores and lost-item recovery. "
-        "Do not invent current shop names, prices, ratings, stock or links. "
-        "Do not ask users for passwords, OTPs or private account credentials. "
-        "Reply naturally and concisely, and prefer the user's language."
-    )
-
-    try:
-
-        from google import genai
-        from google.genai import types
-
-        client = genai.Client(
-           api_key=api_key,
-        http_options=types.HttpOptions(
-            timeout=30000,
-            retry_options=types.HttpRetryOptions(
-            initial_delay=0.5,
-            attempts=1,
-            max_delay=1.0,
-            http_status_codes=[408, 429, 500, 502, 503, 504]
-        )
-    )
-)
-
-        input_history = list(history)
-
-        if not input_history:
-
-            input_history.append({
-                "type": "user_input",
-                "content": [{
-                    "type": "text",
-                    "text": system_note
-                }]
-            })
-
-        input_history.append({
-            "type": "user_input",
-            "content": [{
-                "type": "text",
-                "text": message
-            }]
-        })
-
-        interaction = client.interactions.create(
-            model=os.environ.get(
-                "GEMINI_MODEL",
-                "gemini-3.8-flash"
-            ),
-            input=input_history,
-            store=False
-        )
-
-        answer = interaction.output_text or (
-            "I couldn't generate a response. Please try again."
-        )
-
-        updated_history = (
-            input_history
-            + [
-                step.model_dump()
-                for step in interaction.steps
-            ]
-        )
-
-        updated_history = updated_history[-24:]
-
-        with get_db() as conn:
-
-            conn.execute("""
-                UPDATE chat_sessions
-                SET history_json = ?, updated_at = ?
-                WHERE session_id = ?
-                AND user_id = ?
-            """, (
-                json.dumps(updated_history),
-                datetime.utcnow().isoformat(),
-                chat_id,
-                session["user_id"]
-            ))
-
-        return jsonify({
-            "reply": answer
-        })
-
-    except Exception:
-
-        app.logger.exception(
-            "Gemini chat request failed"
-        )
-
-        return jsonify({
-            "error": "AI service is temporarily unavailable. Check the terminal."
-        }), 502
 
 
 # ==================================================
