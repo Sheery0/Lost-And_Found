@@ -1019,10 +1019,20 @@ def api_chat():
     try:
 
         from google import genai
+        from google.genai import types
 
         client = genai.Client(
-            api_key=api_key
+           api_key=api_key,
+        http_options=types.HttpOptions(
+            timeout=30000,
+            retry_options=types.HttpRetryOptions(
+            initial_delay=0.5,
+            attempts=1,
+            max_delay=1.0,
+            http_status_codes=[408, 429, 500, 502, 503, 504]
         )
+    )
+)
 
         input_history = list(history)
 
