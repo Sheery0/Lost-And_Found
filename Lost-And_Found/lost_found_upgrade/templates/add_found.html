@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Report Found Item | Lost & Found{% endblock %}
+{% block content %}
+<section class="max-w-3xl mx-auto px-5 py-12"><div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 md:p-9"><p class="text-sm font-bold uppercase tracking-wider text-emerald-600">Student Portal</p><h1 class="text-3xl font-extrabold mt-2">Report a Found Item</h1><p class="text-slate-500 mt-2">Your report will be reviewed by university administration before it appears publicly.</p>
+{% if error %}<div class="mt-5 p-3 rounded-lg bg-red-50 text-red-700">{{ error }}</div>{% endif %}
+<form method="POST" class="space-y-5 mt-7"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div><label class="block text-sm font-semibold mb-2">Item name</label><input name="title" maxlength="100" required class="w-full rounded-xl border p-3 dark:bg-slate-800 dark:border-slate-700"></div>
+<div><label class="block text-sm font-semibold mb-2">Description / identifying details</label><textarea name="description" maxlength="1000" required rows="4" class="w-full rounded-xl border p-3 dark:bg-slate-800 dark:border-slate-700"></textarea></div>
+<div><label class="block text-sm font-semibold mb-2">Where was it found?</label><input name="location" maxlength="160" required placeholder="e.g. Main Library, Block A" class="w-full rounded-xl border p-3 dark:bg-slate-800 dark:border-slate-700"></div>
+<div><label class="block text-sm font-semibold mb-2">Date found</label><input type="date" name="date" required class="w-full rounded-xl border p-3 dark:bg-slate-800 dark:border-slate-700"></div>
+<button class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3">Submit Found Item</button></form></div></section>
+{% endblock %}

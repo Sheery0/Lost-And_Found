@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}My Claims | Lost & Found{% endblock %}
+{% block content %}
+<section class="max-w-6xl mx-auto px-5 py-10"><h1 class="text-3xl font-extrabold">My Claim Requests</h1><p class="text-slate-500 mt-2">Track the review and collection status of your claims.</p>
+<div class="space-y-4 mt-7">{% for claim in claims %}<article class="rounded-2xl border bg-white dark:bg-slate-900 dark:border-slate-800 p-6"><div class="flex flex-wrap justify-between gap-3"><div><h2 class="font-bold text-lg">{{ claim.title }}</h2><p class="text-sm text-slate-500">{{ claim.location }} · {{ claim.date }}</p></div><span class="rounded-full px-3 py-1 text-sm font-bold bg-slate-100 dark:bg-slate-800">{{ claim.status }}</span></div><p class="mt-4">{{ claim.message }}</p>{% if claim.admin_note %}<p class="mt-3 text-sm text-slate-500"><strong>Admin note:</strong> {{ claim.admin_note }}</p>{% endif %}<p class="text-xs text-slate-400 mt-3">Submitted: {{ claim.created_at }}</p></article>{% else %}<div class="rounded-2xl border bg-white dark:bg-slate-900 dark:border-slate-800 p-12 text-center text-slate-500">You have not submitted any claims.</div>{% endfor %}</div></section>
+{% endblock %}

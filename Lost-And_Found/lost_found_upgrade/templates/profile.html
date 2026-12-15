@@ -103,12 +103,15 @@
           Keep your password private and never share your login details.
         </p>
 
-        <a
-          href="{{ url_for('logout') }}"
-          class="inline-block mt-5 px-5 py-3 rounded-xl border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 font-semibold text-sm hover:bg-red-50 dark:hover:bg-red-900/20 transition"
-        >
-          Logout
-        </a>
+        <form method="POST" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button
+            type="submit"
+            class="inline-block mt-5 px-5 py-3 rounded-xl border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 font-semibold text-sm hover:bg-red-50 dark:hover:bg-red-900/20 transition"
+          >
+            Logout
+          </button>
+        </form>
 
       </div>
 

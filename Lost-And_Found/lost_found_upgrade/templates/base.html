@@ -81,13 +81,34 @@
 
                     {% if session.get('user_id') %}
 
+                        <a href="{{ url_for('student_dashboard') }}"
+                           class="px-2 py-2 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400">
+                            Student Portal
+                        </a>
+
+                        {% if session.get('user_role') == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}"
+                           class="px-2 py-2 text-indigo-600 dark:text-indigo-400 font-bold">Admin Panel</a>
+                        {% endif %}
+
                         <a href="{{ url_for('browse') }}"
                            class="px-2 py-2 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400">
-                            Browse Items
+                            Browse
+                        </a>
+
+                        <a href="{{ url_for('my_claims') }}"
+                           class="px-2 py-2 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400">
+                            My Claims
+                        </a>
 
                         <a href="{{ url_for('add_item') }}"
                            class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-600/20">
                             + Report Lost Item
+                        </a>
+
+                        <a href="{{ url_for('add_found_item') }}"
+                           class="px-3 py-2 rounded-xl border border-emerald-600 text-emerald-700 dark:text-emerald-400">
+                            Report Found
                         </a>
 
                         <a href="{{ url_for('profile') }}"

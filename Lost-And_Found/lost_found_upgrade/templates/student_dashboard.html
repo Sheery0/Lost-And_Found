@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard | Lost & Found{% endblock %}
+{% block content %}
+<section class="max-w-7xl mx-auto px-5 md:px-8 py-10">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div><p class="text-sm font-bold uppercase tracking-wider text-indigo-600">Student Portal</p><h1 class="mt-2 text-3xl font-extrabold">Welcome, {{ session.get('user_name','Student') }}</h1><p class="mt-2 text-slate-500">Manage your reports and track item claims.</p></div>
+    <div class="flex flex-wrap gap-2"><a class="rounded-xl bg-indigo-600 px-4 py-3 text-white font-semibold" href="{{ url_for('add_item') }}">Report Lost Item</a><a class="rounded-xl bg-emerald-600 px-4 py-3 text-white font-semibold" href="{{ url_for('add_found_item') }}">Report Found Item</a></div>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+    {% for label,value in [('My Lost Reports',stats.lost_total),('My Found Reports',stats.found_total),('Recovered Items',stats.recovered_total),('My Claims',claim_stats.total)] %}
+    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6"><p class="text-sm text-slate-500">{{ label }}</p><p class="text-3xl font-extrabold mt-2">{{ value or 0 }}</p></div>
+    {% endfor %}
+  </div>
+  <div class="grid lg:grid-cols-3 gap-6 mt-8">
+    <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6">
+      <div class="flex justify-between items-center gap-3"><h2 class="text-xl font-bold">Your Recent Reports</h2><a class="text-indigo-600 font-semibold" href="{{ url_for('browse',type='Lost') }}">Browse items</a></div>
+      {% if recent %}<div class="divide-y divide-slate-200 dark:divide-slate-700 mt-4">{% for item in recent %}<div class="py-4 flex items-center justify-between gap-3"><div><p class="font-semibold">{{ item.title }}</p><p class="text-sm text-slate-500">{{ item.type }} · {{ item.date }}</p></div><span class="text-xs rounded-full px-3 py-1 bg-slate-100 dark:bg-slate-800">{{ item.status }}</span></div>{% endfor %}</div>{% else %}<p class="text-slate-500 mt-5">You have not submitted any reports yet.</p>{% endif %}
+    </div>
+    <div class="rounded-2xl bg-indigo-600 text-white p-6"><h2 class="text-xl font-bold">Claim Tracking</h2><p class="mt-2 text-indigo-100">{{ claim_stats.pending }} claim(s) are awaiting review.</p><a href="{{ url_for('my_claims') }}" class="inline-block mt-6 rounded-xl bg-white text-indigo-700 px-4 py-3 font-bold">View My Claims</a><a href="{{ url_for('browse',type='Found') }}" class="block mt-4 text-white underline">Browse Found Items</a></div>
+  </div>
+</section>
+{% endblock %}
